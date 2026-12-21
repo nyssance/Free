@@ -135,14 +135,6 @@ export function run(command: string, allowFailure = false) {
   if (exitCode !== 0 && (signal || exitCode === 130 || !allowFailure)) throw new CommandError(command, exitCode)
 }
 
-const linkPattern = new RegExp(
-  `\\b(?:${Object.keys(links)
-    .toSorted((a, b) => b.length - a.length)
-    .map(RegExp.escape)
-    .join("|")})\\b`,
-  "g"
-)
-
 export function hint(operation: "upgrade" | "clean" | "install", message: string) {
   const { label, color } = (
     {
@@ -151,8 +143,8 @@ export function hint(operation: "upgrade" | "clean" | "install", message: string
       install: { label: menuText.install, color: "bgGreen" }
     } as const
   )[operation]
-  const linked = message.replace(linkPattern, (name) => link(name))
-  console.log(styleText(color, label), linked)
+  // "uv/python/tool" links each part that names a tool.
+  console.log(styleText(color, label), message.split("/").map(link).join("/"))
 }
 
 export function banner(version: string) {

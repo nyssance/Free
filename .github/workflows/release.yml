@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun build --compile --aot --trim --disallow-code-generation-from-strings --minify --target=bun-${{ matrix.target }} main.ts --outfile dist/${{ matrix.file }}
+      - run: bun compile --trim --disallow-code-generation-from-strings --minify --outfile dist/${{ matrix.file }}
       - if: runner.os == 'macOS'
         run: |
           codesign --sign - --force dist/${{ matrix.file }}

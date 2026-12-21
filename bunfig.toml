@@ -13,6 +13,7 @@ options = { tabWidth = 4 }
 
 [lint]
 typeAware = true
+typeCheck = true
 ignorePatterns = [
     "**/node_modules/**",
     "**/dist/**",

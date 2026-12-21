@@ -233,9 +233,16 @@ const versionOrder = (a: string, b: string) => {
 
 /** The newest stable SDK platform, build tools and NDK in the Android CLI's package list. */
 export function latestAndroidPackages(list: string) {
+  const found = Map.groupBy(
+    list.matchAll(/^\s*(platforms\/android-|build-tools\/|ndk\/)(\d+(?:\.\d+)*)\s/gm),
+    (m) => m[1]
+  )
   return ["platforms/android-", "build-tools/", "ndk/"].map((prefix) => {
-    const pattern = new RegExp(String.raw`^\s*${RegExp.escape(prefix)}(\d+(?:\.\d+)*)\s`, "gm")
-    const latest = [...list.matchAll(pattern).map((m) => m[1])].toSorted(versionOrder).at(-1)
+    const latest = found
+      .get(prefix)
+      ?.map((m) => m[2])
+      .toSorted(versionOrder)
+      .at(-1)
     if (!latest) throw new Error(`No ${prefix} package in the Android SDK list`)
     return `${prefix}${latest}`
   })
