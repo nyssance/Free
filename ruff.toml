@@ -11,8 +11,8 @@ ignore = [ # https://docs.astral.sh/ruff/rules/
     "commented-out-code", # ERA
     "missing-trailing-comma", # COM
     "CPY", "FIX", "TD",
-    "undocumented-public-method", "undocumented-public-function", "undocumented-public-module", "undocumented-public-package", "incorrect-blank-line-before-class", "multi-line-summary-second-line", # D
-    "too-many-arguments", "magic-value-comparison" # PLR
+    "undocumented-public-method", "undocumented-public-function", "undocumented-public-module", "undocumented-public-package", "incorrect-blank-line-before-class-docstring", "multiline-docstring-summary-on-first-line", # D
+    "too-many-parameters", "magic-value-comparison" # PLR
 ]
 unfixable = [
     "T20", # flake8-print

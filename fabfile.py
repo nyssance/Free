@@ -25,7 +25,7 @@ def check() -> None:
 check()
 
 
-# ruff:file-ignore[missing-trailing-period, missing-terminal-punctuation]
+# ruff:file-ignore[docstring-summary-without-period, docstring-summary-without-terminal-punctuation]
 @task(default=True)
 def hello(c: Context) -> None:
     """Hello"""
