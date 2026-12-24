@@ -1,5 +1,6 @@
 {
     "recommendations": [
+        "oven.bun-vscode",
         "charliermarsh.ruff",
         "astral-sh.ty",
         "tamasfe.even-better-toml",
