@@ -12,7 +12,7 @@ lazy from InquirerPy.base.control import Choice
 lazy from InquirerPy.separator import Separator
 lazy from invoke import Context
 
-VERSION: Final = "0.63"
+VERSION: Final = "0.64"
 PM: Literal["brew", "scoop"] = "scoop" if system() == "Windows" else "brew"
 
 
@@ -115,8 +115,8 @@ def install(c: Context) -> None:  # ruff:ignore[complex-structure]
         hint("install ktlint")
         c.run(f"{PM} install ktlint")
     if "ios" in roles:
-        hint("install Baguette, CocoaPods, SwiftFormat, SwiftLint")
-        c.run("brew install baguette cocoapods swiftformat swiftlint")
+        hint("install XcodeGen, Baguette, SwiftLint")
+        c.run("brew install xcodegen baguette swiftlint")
     if "js" in roles:
         hint("install Bun")
         c.run(f"{PM} install bun")
@@ -129,7 +129,10 @@ def install(c: Context) -> None:  # ruff:ignore[complex-structure]
         if system() == "Windows":
             c.run("start https://www.rust-lang.org/learn/get-started")
         else:
-            c.run("curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh")
+            c.run(
+                "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs"
+                " | sh -s -- -y --component rust-analyzer,rust-src"
+            )
     # 数据库
     if "mysql" in roles:
         hint("install MySQL")

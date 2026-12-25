@@ -5,6 +5,10 @@ export const windows = process.platform === "win32"
 export const pm = windows ? "scoop" : "brew"
 export const pmName = pm === "brew" ? "Homebrew" : "Scoop"
 
+/** Adds a Scoop bucket unless it is already there. */
+const bucket = (name: string, url = "") =>
+  `if (-not (scoop bucket list | Where-Object Name -eq '${name}')) { scoop bucket add ${[name, url].filter(Boolean).join(" ")} }`
+
 export type Tool = {
   name: string
   url: string
@@ -65,7 +69,7 @@ export const groups = {
       install: [
         ...(windows
           ? ["winget install --id Google.AndroidCLI --exact"]
-          : ["brew tap android/tap", "brew install android-cli"]),
+          : ["brew tap android/tap", "brew trust --cask android/tap/android-cli", "brew install android-cli"]),
         async () => {
           const { output } = await import("./terminal")
           const list = await output("android sdk list --all", 60_000)
@@ -110,14 +114,14 @@ export const groups = {
       name: "Flutter",
       url: "https://flutter.dev",
       version: "flutter --version",
-      install: windows ? ["scoop bucket add extras", "scoop install extras/flutter"] : ["brew install --cask flutter"]
+      install: windows ? [bucket("extras"), "scoop install extras/flutter"] : ["brew install --cask flutter"]
     },
     {
       name: "Maestro",
       url: "https://maestro.dev",
       version: "maestro --version",
       install: windows
-        ? ["scoop bucket add java", "scoop install java/openjdk maestro"]
+        ? [bucket("java"), "scoop install java/openjdk maestro"]
         : [
             "brew tap mobile-dev-inc/tap",
             "brew trust --formula mobile-dev-inc/tap/maestro",
@@ -176,10 +180,7 @@ export const groups = {
       url: "https://github.com/nyssance/tauri-hasgard",
       version: "tauri-hasgard --version",
       install: windows
-        ? [
-            "if (-not (scoop bucket list | Where-Object Name -eq 'nyssance')) { scoop bucket add nyssance https://github.com/nyssance/scoop-bucket }",
-            "scoop install nyssance/tauri-hasgard"
-          ]
+        ? [bucket("nyssance", "https://github.com/nyssance/scoop-bucket"), "scoop install nyssance/tauri-hasgard"]
         : ["brew tap nyssance/tap", "brew trust --formula nyssance/tap/tauri-hasgard", "brew install tauri-hasgard"]
     },
     {
