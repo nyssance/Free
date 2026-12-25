@@ -5,24 +5,11 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
 
 jobs:
-  # The commit was already tested when main was pushed; wait for that run instead of testing again.
   tested:
-    runs-on: ubuntu-latest
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          id=$(gh run list --workflow test.yml --branch main --event push --commit "$GITHUB_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -z "$id" ]; then
-            echo "::error::No Test run on main for $GITHUB_SHA; push main before the tag"
-            exit 1
-          fi
-          gh run watch "$id" --exit-status
+    uses: ./.github/workflows/test.yml
   build:
     needs: tested
     strategy:
@@ -41,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
+      - run: bun ci
       - run: bun compile --trim --disallow-code-generation-from-strings --minify --outfile dist/${{ matrix.file }}
       - if: runner.os == 'macOS'
         run: |
@@ -62,6 +49,8 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -69,7 +58,7 @@ jobs:
           path: dist
           merge-multiple: true
       - run: cd dist && sha256sum free-*.gz > SHA256SUMS && cat SHA256SUMS
-      - uses: softprops/action-gh-release@v3
-        with:
-          files: dist/*
-          generate_release_notes: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --verify-tag
